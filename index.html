@@ -580,6 +580,7 @@ dialog.form.enviado .listo{display:block}
   /* ====== CONFIGURACIÓN ====== */
   var WHATSAPP = "971506295486";            // número sin + ni espacios
   var ORIGEN   = "Vengo del sitio web de Dubai Connecting.";
+  var CAPI_URL = "https://dubai-connecting-capi.ripe-freckle.workers.dev";
   /* =========================== */
 
   var dlg = document.getElementById("form");
@@ -593,6 +594,40 @@ dialog.form.enviado .listo{display:block}
   var RE_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   var leadEnviado = false;
+
+  function nuevoId(){
+    try { return crypto.randomUUID(); }
+    catch(e){ return "lead_" + Date.now() + "_" + Math.random().toString(16).slice(2); }
+  }
+  function cookieGet(n){
+    var m = document.cookie.match(new RegExp("(?:^|; )" + n + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+  function fbc(){
+    var c = cookieGet("_fbc");
+    if(c) return c;
+    var q = /(?:^|[?&])fbclid=([^&]+)/.exec(location.search || "");
+    return q ? ("fb.1." + Date.now() + "." + decodeURIComponent(q[1])) : "";
+  }
+  function enviarCapi(eventId, datos){
+    if(!CAPI_URL) return;
+    try{
+      fetch(CAPI_URL, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        keepalive: true,
+        body: JSON.stringify({
+          event_id: eventId,
+          event_source_url: location.href,
+          email: mail.value.trim(),
+          nombre: nombre.value.trim(),
+          actividad: (datos && datos.actividad) || actividad.value.trim(),
+          fbp: cookieGet("_fbp"),
+          fbc: fbc()
+        })
+      }).catch(function(){});
+    }catch(e){}
+  }
 
   function pixel(std, params){
     try{
@@ -620,11 +655,14 @@ dialog.form.enviado .listo{display:block}
       if(nombreEvento === "lead_whatsapp"){
         if(leadEnviado) return;
         leadEnviado = true;
+        var eventId = d.event_id || nuevoId();
         pixel("Lead", {
           content_name: "Formulario WhatsApp",
           content_category: d.actividad || "",
-          status: "completed"
+          status: "completed",
+          eventID: eventId
         });
+        enviarCapi(eventId, d);
         pixelCustom("LeadWhatsApp", {actividad: d.actividad || ""});
         if(typeof window.gtag === "function") window.gtag("event","generate_lead",{method:"whatsapp"});
       }
@@ -697,7 +735,7 @@ dialog.form.enviado .listo{display:block}
 
     var url = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje(false));
     reabrir.href = url;
-    evento("lead_whatsapp", {actividad: actividad.value.trim()});
+    evento("lead_whatsapp", {actividad: actividad.value.trim(), event_id: nuevoId()});
 
     var ventana = null;
     try{ ventana = window.open(url, "_blank"); }catch(err){}
