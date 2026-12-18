@@ -558,9 +558,9 @@ dialog.form.enviado .listo{display:block}
 
   <div class="listo" id="form-listo" tabindex="-1">
     <svg class="ok" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#25D366"/><path d="M19 33.5 28 42l17-19" fill="none" stroke="#04210F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <b>Tu mensaje está listo en WhatsApp</b>
-    <p>Toca enviar en WhatsApp para que un asesor tome tu consulta.</p>
-    <a class="wa wa--ancho" id="form-reabrir" href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>¿No se abrió? Abrir WhatsApp</a>
+    <b>Se abre WhatsApp para enviar tu consulta</b>
+    <p>Si no se abrió, tocá el botón. En WhatsApp tenés que pulsar Enviar.</p>
+    <a class="wa wa--ancho" id="form-reabrir" href="#"><svg aria-hidden="true"><use href="#i-wa"/></svg>Abrir WhatsApp</a>
   </div>
 </dialog>
 
@@ -709,21 +709,37 @@ dialog.form.enviado .listo{display:block}
     c.addEventListener("blur", function(){ if(c.value.trim()) validar(c); });
   });
 
+  function urlsWhatsApp(texto){
+    var t = encodeURIComponent(texto);
+    return {
+      https: "https://wa.me/" + WHATSAPP + "?text=" + t,
+      app: "whatsapp://send?phone=" + WHATSAPP + "&text=" + t
+    };
+  }
+  function irAWhatsApp(urls){
+    var ua = navigator.userAgent || "";
+    var inApp = /FBAN|FBAV|Instagram|Line\/|Twitter/i.test(ua);
+    reabrir.href = urls.https;
+    try{
+      if(inApp) window.location.href = urls.app;
+      else window.location.href = urls.https;
+    }catch(err){}
+    setTimeout(function(){
+      dlg.classList.add("enviado");
+      listo.focus();
+      try{ window.location.href = urls.https; }catch(err){}
+    }, inApp ? 700 : 400);
+  }
+
   form.addEventListener("submit", function(e){
     e.preventDefault();
     var campos = [nombre, mail, actividad];
     var malos = campos.filter(function(c){ return !validar(c); });
     if(malos.length){ malos[0].focus(); return; }
 
-    var url = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(mensaje(false));
-    reabrir.href = url;
+    var urls = urlsWhatsApp(mensaje(false));
     evento("lead_whatsapp", {actividad: actividad.value.trim(), event_id: nuevoId()});
-
-    var ventana = null;
-    try{ ventana = window.open(url, "_blank"); }catch(err){}
-    dlg.classList.add("enviado");
-    listo.focus();
-    if(!ventana){ try{ window.location.href = url; }catch(err){} }
+    irAWhatsApp(urls);
   });
 
   document.addEventListener("click", function(e){
