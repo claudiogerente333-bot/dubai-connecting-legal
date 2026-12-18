@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>CRM | Dubai Connecting Legal</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Acceso privado | Dubai Connecting Legal</title>
 <link rel="icon" href="logo.webp">
 <style>
 :root{
@@ -72,8 +73,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
 <div class="login" id="login">
   <form class="card" id="f-login">
     <img src="logo.webp" alt="Dubai Connecting Legal">
-    <h1>CRM interno</h1>
-    <p>Leads de la landing y seguimiento comercial</p>
+    <h1>Área privada</h1>
+    <p>Solo personal interno de Dubai Connecting Legal. Sin usuario y contraseña no se muestra ninguna información.</p>
     <label for="user">Usuario</label>
     <input id="user" name="user" autocomplete="username" required>
     <label for="pass">Contraseña</label>
@@ -88,7 +89,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
     <img src="logo.webp" alt="">
     <div>
       <strong>Dubai Connecting Legal</strong><br>
-      <span>Panel de leads · solo uso interno</span>
+      <span>Zona privada · solo equipo interno</span>
     </div>
     <button class="salir" type="button" id="salir">Cerrar sesión</button>
   </header>
@@ -126,7 +127,24 @@ tr:hover td{background:rgba(255,255,255,.02)}
   var leads = [];
   var stats = {};
 
-  function token(){ return localStorage.getItem(TOKEN_KEY) || ""; }
+  function token(){ return sessionStorage.getItem(TOKEN_KEY) || ""; }
+  function setToken(v){ if(v) sessionStorage.setItem(TOKEN_KEY, v); else sessionStorage.removeItem(TOKEN_KEY); }
+  var idleTimer = 0;
+  function bumpIdle(){
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){
+      setToken("");
+      leads = [];
+      stats = {};
+      document.getElementById("kpis").innerHTML = "";
+      document.getElementById("tabla").innerHTML = "";
+      document.getElementById("acts").innerHTML = "";
+      document.getElementById("camps").innerHTML = "";
+      document.getElementById("drawer").className = "drawer";
+      document.getElementById("drawer").innerHTML = "";
+      showLogin();
+    }, 20 * 60 * 1000);
+  }
   function auth(){ return { "Content-Type":"application/json", Authorization:"Bearer " + token() }; }
   function fmt(ts){
     try { return new Date(ts).toLocaleString("es", {dateStyle:"short", timeStyle:"short"}); }
@@ -135,7 +153,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   async function api(path, opt){
     var r = await fetch(API + path, opt);
     var data = await r.json().catch(function(){ return {}; });
-    if(r.status === 401){ localStorage.removeItem(TOKEN_KEY); showLogin(); throw new Error("auth"); }
+    if(r.status === 401){ setToken(""); showLogin(); throw new Error("auth"); }
     if(!r.ok) throw new Error(data.error || "fail");
     return data;
   }
@@ -143,10 +161,12 @@ tr:hover td{background:rgba(255,255,255,.02)}
   function showLogin(){
     document.getElementById("login").style.display = "grid";
     document.getElementById("app").style.display = "none";
+    document.getElementById("pass").value = "";
   }
   function showApp(){
     document.getElementById("login").style.display = "none";
     document.getElementById("app").style.display = "block";
+    bumpIdle();
   }
 
   function conv(){
@@ -250,17 +270,31 @@ tr:hover td{background:rgba(255,255,255,.02)}
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({ user: document.getElementById("user").value, password: document.getElementById("pass").value })
       }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); });
-      if(!data.ok){ document.getElementById("login-err").style.display="block"; return; }
-      localStorage.setItem(TOKEN_KEY, data.d.token);
+      if(!data.ok){
+        document.getElementById("login-err").textContent = data.d && data.d.error === "locked"
+          ? "Demasiados intentos. Esperá 15 minutos."
+          : "Usuario o contraseña incorrectos.";
+        document.getElementById("login-err").style.display="block";
+        return;
+      }
+      setToken(data.d.token);
       showApp();
       await load();
     }catch(err){
+      document.getElementById("login-err").textContent = "Usuario o contraseña incorrectos.";
       document.getElementById("login-err").style.display="block";
     }
   });
 
+  ["click","keydown","mousemove"].forEach(function(ev){
+    document.addEventListener(ev, function(){ if(token()) bumpIdle(); }, {passive:true});
+  });
+
   document.getElementById("salir").onclick = function(){
-    localStorage.removeItem(TOKEN_KEY); showLogin();
+    setToken("");
+    leads = [];
+    stats = {};
+    showLogin();
   };
   document.getElementById("q").addEventListener("input", renderTable);
   document.getElementById("filtro").addEventListener("change", renderTable);
