@@ -288,9 +288,6 @@ dialog.form[open]{animation:entra .22s cubic-bezier(.2,.8,.2,1)}
 .campo input[aria-invalid="true"]{border-color:#B3261E;background:#FFF6F5}
 .campo .error{display:none;margin-top:6px;font-size:.875rem;font-weight:500;color:#B3261E}
 .campo input[aria-invalid="true"] ~ .error{display:block}
-.rapidas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.rapidas button{padding:.42em .8em;border:1.5px solid rgba(7,23,38,.28);border-radius:999px;background:transparent;font-size:.875rem;font-weight:500;cursor:pointer;color:var(--tinta)}
-.rapidas button:hover{border-color:var(--tinta);background:var(--tinta);color:var(--marfil)}
 .vista{margin:20px 0 8px;padding:14px;border-radius:12px;background:#E3EBEA}
 .vista small{display:block;font-size:.8125rem;font-weight:600;color:var(--tinta-suave);margin-bottom:8px}
 .vista p{margin-left:auto;width:fit-content;max-width:100%;padding:10px 13px;border-radius:12px 4px 12px 12px;background:#D2F5C6;font-size:.9375rem;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
@@ -546,13 +543,6 @@ dialog.form.enviado .listo{display:block}
       <label for="f-actividad">¿Qué actividad quieres desarrollar?</label>
       <input id="f-actividad" name="actividad" type="text" placeholder="Por ejemplo: tienda online de ropa" required>
       <p class="error" id="e-actividad">Cuéntanos qué actividad quieres desarrollar, aunque sea en dos palabras.</p>
-      <div class="rapidas" aria-label="Actividades frecuentes">
-        <button type="button">Comercio electrónico</button>
-        <button type="button">Consultoría</button>
-        <button type="button">Software</button>
-        <button type="button">Importación y exportación</button>
-        <button type="button">Inversiones</button>
-      </div>
     </div>
 
     <div class="vista" aria-live="polite">
@@ -703,14 +693,6 @@ dialog.form.enviado .listo{display:block}
   }, true);
   document.getElementById("form-cerrar").addEventListener("click", cerrar);
   dlg.addEventListener("click", function(e){ if(e.target === dlg) cerrar(); });
-
-  Array.prototype.forEach.call(document.querySelectorAll(".rapidas button"), function(b){
-    b.addEventListener("click", function(){
-      actividad.value = b.textContent;
-      validar(actividad, true); pintarVista(); actividad.focus();
-      evento("activity_select", {actividad: b.textContent.trim()});
-    });
-  });
 
   function validar(campo, silencioso){
     var v = campo.value.trim();
