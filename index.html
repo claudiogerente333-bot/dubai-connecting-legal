@@ -570,7 +570,7 @@ dialog.form.enviado .listo{display:block}
   /* ====== CONFIGURACIÓN ====== */
   var WHATSAPP = "971506295486";            // número sin + ni espacios
   var ORIGEN   = "Vengo del sitio web de Dubai Connecting.";
-  var CAPI_URL = "https://dubai-connecting-capi.ripe-freckle.workers.dev";
+  var CAPI_URL = "https://dubai-connecting-capi.substantial-tracker.workers.dev";
   /* =========================== */
 
   var dlg = document.getElementById("form");
@@ -709,6 +709,30 @@ dialog.form.enviado .listo{display:block}
     c.addEventListener("blur", function(){ if(c.value.trim()) validar(c); });
   });
 
+  function param(n){
+    try { return new URLSearchParams(location.search).get(n) || ""; } catch(e){ return ""; }
+  }
+  function guardarCrm(eventId){
+    try{
+      fetch(CAPI_URL + "/api/leads", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        keepalive: true,
+        body: JSON.stringify({
+          event_id: eventId,
+          event_source_url: location.href,
+          nombre: nombre.value.trim(),
+          email: mail.value.trim(),
+          actividad: actividad.value.trim(),
+          utm_source: param("utm_source"),
+          utm_medium: param("utm_medium"),
+          utm_campaign: param("utm_campaign"),
+          utm_content: param("utm_content"),
+          fbclid: param("fbclid")
+        })
+      }).catch(function(){});
+    }catch(e){}
+  }
   function urlsWhatsApp(texto){
     var t = encodeURIComponent(texto);
     return {
@@ -738,7 +762,9 @@ dialog.form.enviado .listo{display:block}
     if(malos.length){ malos[0].focus(); return; }
 
     var urls = urlsWhatsApp(mensaje(false));
-    evento("lead_whatsapp", {actividad: actividad.value.trim(), event_id: nuevoId()});
+    var eventId = nuevoId();
+    guardarCrm(eventId);
+    evento("lead_whatsapp", {actividad: actividad.value.trim(), event_id: eventId});
     irAWhatsApp(urls);
   });
 

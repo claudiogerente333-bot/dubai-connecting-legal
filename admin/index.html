@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CRM | Dubai Connecting Legal</title>
+<link rel="icon" href="logo.webp">
+<style>
+:root{
+  --noche:#071726;--noche-2:#0B2135;--noche-3:#12304A;
+  --oro:#D9AE62;--oro-claro:#EBCB8E;--marfil:#F4EFE6;--niebla:#9BB0C3;
+  --verde:#25D366;--linea:rgba(255,255,255,.08);
+  --display:Georgia,serif;--texto:system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--noche);color:var(--marfil);font-family:var(--texto)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--oro)}
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 500px at 50% -10%,#12304A,var(--noche))}
+.card{width:min(100%,420px);background:var(--noche-2);border:1px solid var(--linea);border-radius:20px;padding:36px 32px;box-shadow:0 40px 80px -30px #000}
+.card img{display:block;height:88px;width:auto;margin:0 auto 18px}
+.card h1{font-family:var(--display);font-size:1.5rem;text-align:center;margin:0 0 6px}
+.card p{text-align:center;color:var(--niebla);margin:0 0 24px}
+label{display:block;font-size:.82rem;color:var(--niebla);margin:12px 0 6px}
+input,select,textarea{width:100%;background:var(--noche);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
+.btn{width:100%;margin-top:18px;border:0;border-radius:12px;padding:14px;background:var(--verde);color:#04210F;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.err{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;background:#3a1520;color:#ffc4c4;font-size:.9rem}
+.app{display:none;min-height:100dvh}
+.top{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--linea);background:var(--noche-2);position:sticky;top:0;z-index:5}
+.top img{height:52px}
+.top strong{font-family:var(--display)}
+.top span{color:var(--niebla);font-size:.9rem}
+.top .salir{margin-left:auto;background:transparent;border:1px solid var(--linea);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--marfil)}
+.wrap{padding:24px;max-width:1200px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--noche-2);border:1px solid var(--linea);border-radius:16px;padding:16px}
+.kpi b{display:block;font-family:var(--display);font-size:1.8rem;color:var(--oro);line-height:1.1}
+.kpi small{color:var(--niebla)}
+.panel{background:var(--noche-2);border:1px solid var(--linea);border-radius:16px;overflow:hidden}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding:14px}
+.tools input,.tools select{width:auto;flex:1;min-width:160px}
+.ghost{background:transparent;border:1px solid var(--linea);border-radius:12px;padding:10px 14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:12px 14px;text-align:left;border-top:1px solid var(--linea);vertical-align:top}
+th{color:var(--niebla);font-weight:600;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
+tr:hover td{background:rgba(255,255,255,.02)}
+.st{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.75rem;font-weight:700}
+.st.nuevo{background:#1d3b22;color:#7dffa3}
+.st.contactado{background:#1a3348;color:#9ad0ff}
+.st.negociacion{background:#3a3018;color:var(--oro-claro)}
+.st.cliente{background:#14301f;color:var(--verde)}
+.st.perdido{background:#3a1520;color:#ffb4b4}
+.dup{color:#ffb14a;font-size:.75rem;font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--niebla)}
+.splits{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+@media(max-width:800px){.splits{grid-template-columns:1fr}}
+.bars{display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:1fr 42px;gap:8px;align-items:center;font-size:.85rem}
+.bar-row span{color:var(--niebla);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:8px;background:#071726;border-radius:99px;overflow:hidden;grid-column:1/-1}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),var(--oro-claro))}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(100%,420px);background:var(--noche-2);border-left:1px solid var(--linea);padding:22px;transform:translateX(110%);transition:transform .2s;z-index:10;overflow:auto}
+.drawer.on{transform:none}
+.drawer h2{font-family:var(--display);margin:0 0 8px}
+.muted{color:var(--niebla);font-size:.9rem}
+.grid2{display:grid;gap:8px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <form class="card" id="f-login">
+    <img src="logo.webp" alt="Dubai Connecting Legal">
+    <h1>CRM interno</h1>
+    <p>Leads de la landing y seguimiento comercial</p>
+    <label for="user">Usuario</label>
+    <input id="user" name="user" autocomplete="username" required>
+    <label for="pass">Contraseña</label>
+    <input id="pass" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="err" id="login-err">Usuario o contraseña incorrectos.</div>
+  </form>
+</div>
+
+<div class="app" id="app">
+  <header class="top">
+    <img src="logo.webp" alt="">
+    <div>
+      <strong>Dubai Connecting Legal</strong><br>
+      <span>Panel de leads · solo uso interno</span>
+    </div>
+    <button class="salir" type="button" id="salir">Cerrar sesión</button>
+  </header>
+  <main class="wrap">
+    <section class="kpis" id="kpis"></section>
+    <section class="splits">
+      <div class="kpi"><small>Actividades más pedidas</small><div class="bars" id="acts"></div></div>
+      <div class="kpi"><small>Campañas / origen</small><div class="bars" id="camps"></div></div>
+    </section>
+    <section class="panel">
+      <div class="tools">
+        <input id="q" placeholder="Buscar nombre, mail, actividad, campaña…">
+        <select id="filtro">
+          <option value="todos">Todos los estados</option>
+          <option value="nuevo">Nuevos</option>
+          <option value="contactado">Contactados</option>
+          <option value="negociacion">En negociación</option>
+          <option value="cliente">Clientes</option>
+          <option value="perdido">Perdidos</option>
+        </select>
+        <button class="ghost" type="button" id="csv">Exportar CSV</button>
+      </div>
+      <div id="tabla"></div>
+    </section>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer"></aside>
+
+<script>
+(function(){
+  var API = "https://dubai-connecting-capi.substantial-tracker.workers.dev";
+  var TOKEN_KEY = "dc_crm_token";
+  var LABELS = {nuevo:"Nuevo",contactado:"Contactado",negociacion:"En negociación",cliente:"Cliente",perdido:"Perdido"};
+  var leads = [];
+  var stats = {};
+
+  function token(){ return localStorage.getItem(TOKEN_KEY) || ""; }
+  function auth(){ return { "Content-Type":"application/json", Authorization:"Bearer " + token() }; }
+  function fmt(ts){
+    try { return new Date(ts).toLocaleString("es", {dateStyle:"short", timeStyle:"short"}); }
+    catch(e){ return ""; }
+  }
+  async function api(path, opt){
+    var r = await fetch(API + path, opt);
+    var data = await r.json().catch(function(){ return {}; });
+    if(r.status === 401){ localStorage.removeItem(TOKEN_KEY); showLogin(); throw new Error("auth"); }
+    if(!r.ok) throw new Error(data.error || "fail");
+    return data;
+  }
+
+  function showLogin(){
+    document.getElementById("login").style.display = "grid";
+    document.getElementById("app").style.display = "none";
+  }
+  function showApp(){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  }
+
+  function conv(){
+    var t = stats.total || 0;
+    if(!t) return "0%";
+    return Math.round((stats.clientes||0)*1000/t)/10 + "%";
+  }
+  function bars(el, pairs){
+    var max = 1;
+    (pairs||[]).forEach(function(p){ if(p[1]>max) max=p[1]; });
+    el.innerHTML = (pairs&&pairs.length ? pairs.map(function(p){
+      return '<div class="bar-row"><span title="'+esc(p[0])+'">'+esc(p[0])+'</span><b>'+p[1]+'</b><div class="track"><i style="width:'+(p[1]*100/max)+'%"></i></div></div>';
+    }).join("") : '<p class="muted">Sin datos todavía</p>');
+  }
+  function renderKpis(){
+    var s = stats;
+    var items = [
+      [s.today||0, "Leads hoy"],
+      [s.week||0, "Últimos 7 días"],
+      [s.month||0, "Últimos 30 días"],
+      [s.total||0, "Total guardados"],
+      [s.pendientes||0, "Pendientes de cierre"],
+      [s.clientes||0, "Clientes"],
+      [s.perdidos||0, "Perdidos"],
+      [conv(), "Cierre (clientes / total)"]
+    ];
+    document.getElementById("kpis").innerHTML = items.map(function(it){
+      return '<div class="kpi"><b>'+it[0]+'</b><small>'+it[1]+'</small></div>';
+    }).join("");
+    bars(document.getElementById("acts"), s.byActivity);
+    bars(document.getElementById("camps"), s.byCampaign);
+  }
+
+  function filtered(){
+    var q = document.getElementById("q").value.trim().toLowerCase();
+    var st = document.getElementById("filtro").value;
+    return leads.filter(function(l){
+      if(st !== "todos" && l.status !== st) return false;
+      if(!q) return true;
+      return (l.name+" "+l.email+" "+l.activity+" "+(l.utm_campaign||"")+" "+(l.utm_source||"")).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function renderTable(){
+    var rows = filtered();
+    if(!rows.length){
+      document.getElementById("tabla").innerHTML = '<div class="empty">Todavía no hay leads con ese filtro. Los formularios completados a partir de ahora aparecen acá.</div>';
+      return;
+    }
+    document.getElementById("tabla").innerHTML = '<table><thead><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Actividad</th><th>Campaña</th><th>País</th><th>Estado</th></tr></thead><tbody>' +
+      rows.map(function(l){
+        var camp = l.utm_campaign || l.utm_source || "—";
+        return '<tr data-id="'+l.id+'"><td>'+fmt(l.created_at)+'</td><td>'+esc(l.name)+(l.duplicate?' <span class="dup">posible duplicado</span>':'')+'</td><td>'+esc(l.email)+'</td><td>'+esc(l.activity)+'</td><td>'+esc(camp)+'</td><td>'+esc(l.country||"—")+'</td><td><span class="st '+l.status+'">'+(LABELS[l.status]||l.status)+'</span></td></tr>';
+      }).join("") + '</tbody></table>';
+  }
+
+  function esc(s){
+    return String(s||"").replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]); });
+  }
+
+  function openLead(id){
+    var l = leads.find(function(x){ return x.id === id; });
+    if(!l) return;
+    var d = document.getElementById("drawer");
+    d.className = "drawer on";
+    d.innerHTML = '<button class="ghost" type="button" id="cerrar-d">Cerrar</button>'+
+      '<h2>'+esc(l.name)+'</h2><p class="muted">'+fmt(l.created_at)+' · '+esc(l.country||"")+'</p>'+
+      '<p><a href="mailto:'+esc(l.email)+'?subject='+encodeURIComponent("Dubai Connecting Legal")+'">'+esc(l.email)+'</a></p>'+
+      '<p><b>Actividad:</b> '+esc(l.activity)+'</p>'+
+      '<p class="muted">Campaña: '+esc(l.utm_campaign||"—")+' · Origen: '+esc(l.utm_source||"—")+' · Medio: '+esc(l.utm_medium||"—")+'</p>'+
+      (l.fbclid ? '<p class="muted">fbclid: sí, vino de anuncio</p>' : '')+
+      (l.duplicate ? '<p class="dup">Este mail ya había enviado un form en las últimas 24 h.</p>' : '')+
+      '<div class="grid2"><label>Estado</label><select id="st">'+
+        Object.keys(LABELS).map(function(k){ return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+LABELS[k]+'</option>'; }).join("")+
+      '</select><label>Notas internas</label><textarea id="notes" rows="6" placeholder="Seguimiento, presupuesto, objeciones…">'+esc(l.notes||"")+'</textarea>'+
+      '<button class="btn" type="button" id="save">Guardar</button></div>';
+    document.getElementById("cerrar-d").onclick = function(){ d.className = "drawer"; };
+    document.getElementById("save").onclick = async function(){
+      await api("/api/leads/"+encodeURIComponent(l.id), {
+        method:"PATCH", headers: auth(),
+        body: JSON.stringify({ status: document.getElementById("st").value, notes: document.getElementById("notes").value })
+      });
+      await load();
+      openLead(id);
+    };
+  }
+
+  async function load(){
+    stats = await api("/api/stats", { headers: auth() });
+    var data = await api("/api/leads", { headers: auth() });
+    leads = data.leads || [];
+    renderKpis();
+    renderTable();
+  }
+
+  document.getElementById("f-login").addEventListener("submit", async function(e){
+    e.preventDefault();
+    document.getElementById("login-err").style.display = "none";
+    try{
+      var data = await fetch(API+"/api/login", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({ user: document.getElementById("user").value, password: document.getElementById("pass").value })
+      }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); });
+      if(!data.ok){ document.getElementById("login-err").style.display="block"; return; }
+      localStorage.setItem(TOKEN_KEY, data.d.token);
+      showApp();
+      await load();
+    }catch(err){
+      document.getElementById("login-err").style.display="block";
+    }
+  });
+
+  document.getElementById("salir").onclick = function(){
+    localStorage.removeItem(TOKEN_KEY); showLogin();
+  };
+  document.getElementById("q").addEventListener("input", renderTable);
+  document.getElementById("filtro").addEventListener("change", renderTable);
+  document.getElementById("tabla").addEventListener("click", function(e){
+    var tr = e.target.closest("tr[data-id]");
+    if(tr) openLead(tr.getAttribute("data-id"));
+  });
+  document.getElementById("csv").onclick = function(){
+    var rows = [["fecha","nombre","email","actividad","estado","campaña","origen","pais","notas"]].concat(
+      filtered().map(function(l){
+        return [new Date(l.created_at).toISOString(), l.name, l.email, l.activity, l.status, l.utm_campaign||"", l.utm_source||"", l.country||"", (l.notes||"").replace(/\n/g," ")];
+      })
+    );
+    var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+    a.download = "leads-dubai-connecting.csv";
+    a.click();
+  };
+
+  if(token()){
+    showApp();
+    load().catch(function(){ showLogin(); });
+  }
+})();
+</script>
+</body>
+</html>
