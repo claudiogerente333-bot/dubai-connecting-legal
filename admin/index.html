@@ -125,7 +125,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
 <script>
 (function(){
-  var API = "https://dubai-connecting-capi.showy-alto.workers.dev";
+  var API = (location.hostname.indexOf("railway.app") >= 0) ? "" : "https://dubai-crm-production-9ee9b171.up.railway.app";
   var TOKEN_KEY = "dc_crm_token";
   var LABELS = {nuevo:"Nuevo",contactado:"Contactado",negociacion:"En negociación",cliente:"Cliente",perdido:"Perdido"};
   var leads = [];

@@ -572,7 +572,7 @@ dialog.form.enviado .listo{display:block}
   /* ====== CONFIGURACIÓN ====== */
   var WHATSAPP = "971506295486";            // número sin + ni espacios
   var ORIGEN   = "Vengo del sitio web de Dubai Connecting.";
-  var CAPI_URL = "https://dubai-connecting-capi.showy-alto.workers.dev";
+  var CAPI_URL = (location.hostname.indexOf("railway.app") >= 0) ? location.origin : "https://dubai-crm-production-9ee9b171.up.railway.app";
   /* =========================== */
 
   var dlg = document.getElementById("form");
