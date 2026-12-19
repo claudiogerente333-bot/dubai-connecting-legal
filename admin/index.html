@@ -121,7 +121,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
 <script>
 (function(){
-  var API = "https://dubai-connecting-capi.substantial-tracker.workers.dev";
+  var API = "https://dubai-connecting-capi.yellow-safflower-4ec.workers.dev";
   var TOKEN_KEY = "dc_crm_token";
   var LABELS = {nuevo:"Nuevo",contactado:"Contactado",negociacion:"En negociación",cliente:"Cliente",perdido:"Perdido"};
   var leads = [];
@@ -269,11 +269,11 @@ tr:hover td{background:rgba(255,255,255,.02)}
       var data = await fetch(API+"/api/login", {
         method:"POST", headers:{"Content-Type":"application/json"},
         body: JSON.stringify({ user: document.getElementById("user").value, password: document.getElementById("pass").value })
-      }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, d:d}; }); });
+      }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, status:r.status, d:d}; }); });
       if(!data.ok){
         document.getElementById("login-err").textContent = data.d && data.d.error === "locked"
           ? "Demasiados intentos. Esperá 15 minutos."
-          : "Usuario o contraseña incorrectos.";
+          : (data.status === 401 ? "Usuario o contraseña incorrectos." : "No se pudo conectar con el panel. Probá de nuevo.");
         document.getElementById("login-err").style.display="block";
         return;
       }
@@ -281,7 +281,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
       showApp();
       await load();
     }catch(err){
-      document.getElementById("login-err").textContent = "Usuario o contraseña incorrectos.";
+      document.getElementById("login-err").textContent = "No se pudo conectar con el panel. Probá de nuevo.";
       document.getElementById("login-err").style.display="block";
     }
   });
