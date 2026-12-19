@@ -8,20 +8,24 @@
 <title>Acceso privado | Dubai Connecting Legal</title>
 <link rel="icon" href="logo.webp">
 <style>
+@font-face{font-family:"Helvetica World";src:local("Helvetica World"),local("HelveticaWorld-Regular"),local("Helvetica World Regular");font-weight:400;font-style:normal}
+@font-face{font-family:"Helvetica World";src:local("Helvetica World Bold"),local("HelveticaWorld-Bold"),local("Helvetica World Bold");font-weight:700;font-style:normal}
 :root{
   --noche:#071726;--noche-2:#0B2135;--noche-3:#12304A;
   --oro:#D9AE62;--oro-claro:#EBCB8E;--marfil:#F4EFE6;--niebla:#9BB0C3;
   --verde:#25D366;--linea:rgba(255,255,255,.08);
-  --display:"Helvetica World","Helvetica Neue",Helvetica,Arial,sans-serif;--texto:"Helvetica World","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --display:"Helvetica World","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --texto:"Helvetica World","Helvetica Neue",Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--noche);color:var(--marfil);font-family:var(--texto)}
+html,body{margin:0;min-height:100%;background:var(--noche);color:var(--marfil);font-family:var(--texto);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,strong,b{font-family:var(--display);letter-spacing:-.02em}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--oro)}
 .login{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 500px at 50% -10%,#12304A,var(--noche))}
 .card{width:min(100%,420px);background:var(--noche-2);border:1px solid var(--linea);border-radius:20px;padding:36px 32px;box-shadow:0 40px 80px -30px #000}
 .card img{display:block;height:88px;width:auto;margin:0 auto 18px}
-.card h1{font-family:var(--display);font-size:1.5rem;text-align:center;margin:0 0 6px}
+.card h1{font-family:var(--display);font-size:1.5rem;font-weight:700;text-align:center;margin:0 0 6px}
 .card p{text-align:center;color:var(--niebla);margin:0 0 24px}
 label{display:block;font-size:.82rem;color:var(--niebla);margin:12px 0 6px}
 input,select,textarea{width:100%;background:var(--noche);border:1px solid var(--linea);border-radius:12px;padding:12px 14px}
@@ -31,13 +35,13 @@ input,select,textarea{width:100%;background:var(--noche);border:1px solid var(--
 .app{display:none;min-height:100dvh}
 .top{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--linea);background:var(--noche-2);position:sticky;top:0;z-index:5}
 .top img{height:52px}
-.top strong{font-family:var(--display)}
+.top strong{font-family:var(--display);font-weight:700}
 .top span{color:var(--niebla);font-size:.9rem}
 .top .salir{margin-left:auto;background:transparent;border:1px solid var(--linea);border-radius:999px;padding:8px 14px;cursor:pointer;color:var(--marfil)}
 .wrap{padding:24px;max-width:1200px;margin:0 auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
 .kpi{background:var(--noche-2);border:1px solid var(--linea);border-radius:16px;padding:16px}
-.kpi b{display:block;font-family:var(--display);font-size:1.8rem;color:var(--oro);line-height:1.1}
+.kpi b{display:block;font-family:var(--display);font-size:1.8rem;font-weight:700;color:var(--oro);line-height:1.1}
 .kpi small{color:var(--niebla)}
 .panel{background:var(--noche-2);border:1px solid var(--linea);border-radius:16px;overflow:hidden}
 .tools{display:flex;flex-wrap:wrap;gap:10px;padding:14px}
@@ -64,7 +68,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
 .track i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),var(--oro-claro))}
 .drawer{position:fixed;inset:0 0 0 auto;width:min(100%,420px);background:var(--noche-2);border-left:1px solid var(--linea);padding:22px;transform:translateX(110%);transition:transform .2s;z-index:10;overflow:auto}
 .drawer.on{transform:none}
-.drawer h2{font-family:var(--display);margin:0 0 8px}
+.drawer h2{font-family:var(--display);font-weight:700;margin:0 0 8px}
 .muted{color:var(--niebla);font-size:.9rem}
 .grid2{display:grid;gap:8px;margin:16px 0}
 </style>
