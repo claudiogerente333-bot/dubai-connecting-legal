@@ -125,14 +125,37 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
 <script>
 (function(){
-  var API = (location.hostname.indexOf("railway.app") >= 0) ? "" : "https://dubai-crm-production-9ee9b171.up.railway.app";
+  if (/(^|\.)dubaiconnectinglegal\.com$/.test(location.hostname) || /github\.io$/.test(location.hostname)) {
+    location.replace("https://dubai-crm-production-9ee9b171.up.railway.app/admin/");
+    return;
+  }
+  var API = "";
   var TOKEN_KEY = "dc_crm_token";
   var LABELS = {nuevo:"Nuevo",contactado:"Contactado",negociacion:"En negociación",cliente:"Cliente",perdido:"Perdido"};
   var leads = [];
   var stats = {};
 
-  function token(){ return sessionStorage.getItem(TOKEN_KEY) || ""; }
-  function setToken(v){ if(v) sessionStorage.setItem(TOKEN_KEY, v); else sessionStorage.removeItem(TOKEN_KEY); }
+  function token(){ return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ""; }
+  function setToken(v){
+    if(v){ localStorage.setItem(TOKEN_KEY, v); sessionStorage.setItem(TOKEN_KEY, v); }
+    else { localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(TOKEN_KEY); }
+  }
+  function wait(ms){ return new Promise(function(resolve){ setTimeout(resolve, ms); }); }
+  async function fetchRetry(url, opt){
+    var lastErr;
+    for(var i=0;i<3;i++){
+      try{
+        var r = await fetch(url, opt);
+        if(r.status >= 500 && i < 2){ await wait(600 * (i+1)); continue; }
+        return r;
+      }catch(err){
+        lastErr = err;
+        if(i === 2) throw err;
+        await wait(600 * (i+1));
+      }
+    }
+    throw lastErr || new Error("fail");
+  }
   var idleTimer = 0;
   function bumpIdle(){
     clearTimeout(idleTimer);
@@ -155,7 +178,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
     catch(e){ return ""; }
   }
   async function api(path, opt){
-    var r = await fetch(API + path, opt);
+    var r = await fetchRetry(API + path, opt);
     var data = await r.json().catch(function(){ return {}; });
     if(r.status === 401){ setToken(""); showLogin(); throw new Error("auth"); }
     if(!r.ok) throw new Error(data.error || "fail");
@@ -246,7 +269,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
       '<div class="grid2"><label>Estado</label><select id="st">'+
         Object.keys(LABELS).map(function(k){ return '<option value="'+k+'"'+(k===l.status?' selected':'')+'>'+LABELS[k]+'</option>'; }).join("")+
       '</select><label>Notas internas</label><textarea id="notes" rows="6" placeholder="Seguimiento, presupuesto, objeciones…">'+esc(l.notes||"")+'</textarea>'+
-      '<button class="btn" type="button" id="save">Guardar</button></div>';
+      '<button class="btn" type="button" id="save">Guardar</button>'+
+      '<button class="ghost" type="button" id="borrar">Borrar lead</button></div>';
     document.getElementById("cerrar-d").onclick = function(){ d.className = "drawer"; };
     document.getElementById("save").onclick = async function(){
       await api("/api/leads/"+encodeURIComponent(l.id), {
@@ -255,6 +279,12 @@ tr:hover td{background:rgba(255,255,255,.02)}
       });
       await load();
       openLead(id);
+    };
+    document.getElementById("borrar").onclick = async function(){
+      if(!confirm("¿Borrar este lead de la base?")) return;
+      await api("/api/leads/"+encodeURIComponent(l.id), { method:"DELETE", headers: auth() });
+      d.className = "drawer";
+      await load();
     };
   }
 
@@ -270,14 +300,17 @@ tr:hover td{background:rgba(255,255,255,.02)}
     e.preventDefault();
     document.getElementById("login-err").style.display = "none";
     try{
-      var data = await fetch(API+"/api/login", {
+      var data = await fetchRetry(API+"/api/login", {
         method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ user: document.getElementById("user").value, password: document.getElementById("pass").value })
+        body: JSON.stringify({
+          user: document.getElementById("user").value.trim(),
+          password: document.getElementById("pass").value
+        })
       }).then(function(r){ return r.json().then(function(d){ return {ok:r.ok, status:r.status, d:d}; }); });
       if(!data.ok){
         document.getElementById("login-err").textContent = data.d && data.d.error === "locked"
           ? "Demasiados intentos. Esperá 15 minutos."
-          : (data.status === 401 ? "Usuario o contraseña incorrectos." : "No se pudo conectar con el panel. Probá de nuevo.");
+          : (data.status === 401 ? "Usuario o contraseña incorrectos." : "El servidor del panel no respondió. Esperá unos segundos y probá de nuevo.");
         document.getElementById("login-err").style.display="block";
         return;
       }
@@ -285,7 +318,8 @@ tr:hover td{background:rgba(255,255,255,.02)}
       showApp();
       await load();
     }catch(err){
-      document.getElementById("login-err").textContent = "No se pudo conectar con el panel. Probá de nuevo.";
+      showLogin();
+      document.getElementById("login-err").textContent = "El servidor del panel no respondió. Esperá unos segundos y probá de nuevo.";
       document.getElementById("login-err").style.display="block";
     }
   });
@@ -321,7 +355,11 @@ tr:hover td{background:rgba(255,255,255,.02)}
 
   if(token()){
     showApp();
-    load().catch(function(){ showLogin(); });
+    load().catch(function(){
+      showLogin();
+      document.getElementById("login-err").textContent = "La sesión venció o el panel se estaba actualizando. Entrá de nuevo.";
+      document.getElementById("login-err").style.display = "block";
+    });
   }
 })();
 </script>
