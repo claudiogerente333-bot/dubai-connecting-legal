@@ -541,6 +541,11 @@ dialog.form.enviado .listo{display:block}
       <p class="error" id="e-mail">Revisa el correo: tiene que tener este formato, nombre@dominio.com.</p>
     </div>
     <div class="campo">
+      <label for="f-tel">WhatsApp</label>
+      <input id="f-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" placeholder="Código de país y número" required>
+      <p class="error" id="e-tel">Escribe tu WhatsApp con código de país, para poder responderte.</p>
+    </div>
+    <div class="campo">
       <label for="f-actividad">¿Qué actividad quieres desarrollar?</label>
       <input id="f-actividad" name="actividad" type="text" placeholder="Por ejemplo: tienda online de ropa" required>
       <p class="error" id="e-actividad">Cuéntanos qué actividad quieres desarrollar, aunque sea en dos palabras.</p>
@@ -579,6 +584,7 @@ dialog.form.enviado .listo{display:block}
   var form = document.getElementById("form-datos");
   var nombre = document.getElementById("f-nombre");
   var mail = document.getElementById("f-mail");
+  var telefono = document.getElementById("f-tel");
   var actividad = document.getElementById("f-actividad");
   var vista = document.getElementById("vista-msj");
   var reabrir = document.getElementById("form-reabrir");
@@ -613,6 +619,7 @@ dialog.form.enviado .listo{display:block}
           event_source_url: location.href,
           email: mail.value.trim(),
           nombre: nombre.value.trim(),
+          telefono: telefono.value.trim(),
           actividad: (datos && datos.actividad) || actividad.value.trim(),
           fbp: cookieGet("_fbp"),
           fbc: fbc()
@@ -662,12 +669,13 @@ dialog.form.enviado .listo{display:block}
   }
 
   function mensaje(paraVista){
-    var n = nombre.value.trim(), a = actividad.value.trim(), m = mail.value.trim();
+    var n = nombre.value.trim(), a = actividad.value.trim(), m = mail.value.trim(), t = telefono.value.trim();
     var lineas = [
       "Hola, soy " + (n || (paraVista ? "(tu nombre)" : "")) + ". Quiero abrir mi empresa en Dubái.",
       "",
       "Actividad: " + (a || (paraVista ? "(tu actividad)" : "")),
-      "Correo: " + (m || (paraVista ? "(tu correo)" : ""))
+      "Correo: " + (m || (paraVista ? "(tu correo)" : "")),
+      "WhatsApp: " + (t || (paraVista ? "(tu WhatsApp)" : ""))
     ];
     if(!paraVista){ lineas.push("", ORIGEN); }
     return lineas.join("\n");
@@ -681,7 +689,7 @@ dialog.form.enviado .listo{display:block}
     pintarVista();
     if(typeof dlg.showModal === "function"){ if(!dlg.open) dlg.showModal(); }
     else { dlg.setAttribute("open",""); }
-    var foco = !nombre.value ? nombre : (!mail.value ? mail : actividad);
+    var foco = !nombre.value ? nombre : (!mail.value ? mail : (!telefono.value ? telefono : actividad));
     setTimeout(function(){ foco.focus(); }, 60);
     evento("form_open", {actividad: act || ""});
   }
@@ -698,7 +706,7 @@ dialog.form.enviado .listo{display:block}
 
   function validar(campo, silencioso){
     var v = campo.value.trim();
-    var ok = campo === mail ? RE_MAIL.test(v) : v.length >= 2;
+    var ok = campo === mail ? RE_MAIL.test(v) : (campo === telefono ? v.replace(/\D/g,"").length >= 8 : v.length >= 2);
     if(ok){ campo.removeAttribute("aria-invalid"); campo.removeAttribute("aria-describedby"); }
     else if(!silencioso){
       campo.setAttribute("aria-invalid","true");
@@ -706,7 +714,7 @@ dialog.form.enviado .listo{display:block}
     }
     return ok;
   }
-  [nombre, mail, actividad].forEach(function(c){
+  [nombre, mail, telefono, actividad].forEach(function(c){
     c.addEventListener("input", function(){ if(c.hasAttribute("aria-invalid")) validar(c); pintarVista(); });
     c.addEventListener("blur", function(){ if(c.value.trim()) validar(c); });
   });
@@ -725,6 +733,7 @@ dialog.form.enviado .listo{display:block}
           event_source_url: location.href,
           nombre: nombre.value.trim(),
           email: mail.value.trim(),
+          telefono: telefono.value.trim(),
           actividad: actividad.value.trim(),
           utm_source: param("utm_source"),
           utm_medium: param("utm_medium"),
@@ -759,7 +768,7 @@ dialog.form.enviado .listo{display:block}
 
   form.addEventListener("submit", function(e){
     e.preventDefault();
-    var campos = [nombre, mail, actividad];
+    var campos = [nombre, mail, telefono, actividad];
     var malos = campos.filter(function(c){ return !validar(c); });
     if(malos.length){ malos[0].focus(); return; }
 
