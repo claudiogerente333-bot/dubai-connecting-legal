@@ -722,27 +722,40 @@ dialog.form.enviado .listo{display:block}
   function param(n){
     try { return new URLSearchParams(location.search).get(n) || ""; } catch(e){ return ""; }
   }
+  function leadPayload(eventId){
+    return {
+      event_id: eventId,
+      event_source_url: location.href,
+      nombre: nombre.value.trim(),
+      email: mail.value.trim(),
+      telefono: telefono.value.trim(),
+      actividad: actividad.value.trim(),
+      utm_source: param("utm_source"),
+      utm_medium: param("utm_medium"),
+      utm_campaign: param("utm_campaign"),
+      utm_content: param("utm_content"),
+      utm_term: param("utm_term"),
+      fbclid: param("fbclid")
+    };
+  }
   function guardarCrm(eventId){
+    var payload = leadPayload(eventId);
+    var body = JSON.stringify(payload);
     try{
-      fetch(CAPI_URL + "/api/leads", {
+      if(navigator.sendBeacon){
+        navigator.sendBeacon(CAPI_URL + "/api/leads", new Blob([body], {type:"text/plain"}));
+      }
+    }catch(e){}
+    try{
+      return fetch(CAPI_URL + "/api/leads", {
         method: "POST",
         headers: {"Content-Type":"application/json"},
         keepalive: true,
-        body: JSON.stringify({
-          event_id: eventId,
-          event_source_url: location.href,
-          nombre: nombre.value.trim(),
-          email: mail.value.trim(),
-          telefono: telefono.value.trim(),
-          actividad: actividad.value.trim(),
-          utm_source: param("utm_source"),
-          utm_medium: param("utm_medium"),
-          utm_campaign: param("utm_campaign"),
-          utm_content: param("utm_content"),
-          fbclid: param("fbclid")
-        })
-      }).catch(function(){});
-    }catch(e){}
+        body: body
+      }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+    }catch(e){
+      return Promise.resolve(false);
+    }
   }
   function urlsWhatsApp(texto){
     var t = encodeURIComponent(texto);
@@ -774,9 +787,16 @@ dialog.form.enviado .listo{display:block}
 
     var urls = urlsWhatsApp(mensaje(false));
     var eventId = nuevoId();
-    guardarCrm(eventId);
-    evento("lead_whatsapp", {actividad: actividad.value.trim(), event_id: eventId});
-    irAWhatsApp(urls);
+    var enviado = false;
+    function seguir(){
+      if(enviado) return;
+      enviado = true;
+      evento("lead_whatsapp", {actividad: actividad.value.trim(), event_id: eventId});
+      irAWhatsApp(urls);
+    }
+    // Primero se guarda en el CRM. Si WhatsApp abre al toque, el celular corta el envío y el lead se pierde.
+    guardarCrm(eventId).then(seguir, seguir);
+    setTimeout(seguir, 2500);
   });
 
   document.addEventListener("click", function(e){
