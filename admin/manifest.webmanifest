@@ -1,0 +1,16 @@
+{
+  "name": "CRM Dubai Connecting Legal",
+  "short_name": "Dubai CRM",
+  "description": "Panel interno de Dubai Connecting Legal",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#071726",
+  "theme_color": "#071726",
+  "lang": "es",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
