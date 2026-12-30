@@ -293,7 +293,15 @@ dialog.form[open]{animation:entra .22s cubic-bezier(.2,.8,.2,1)}
 .campo input:focus{outline:0;border-color:var(--tinta);box-shadow:0 0 0 3px rgba(217,174,98,.55)}
 .campo input[aria-invalid="true"]{border-color:#B3261E;background:#FFF6F5}
 .campo .error{display:none;margin-top:6px;font-size:.875rem;font-weight:500;color:#B3261E}
-.campo input[aria-invalid="true"] ~ .error{display:block}
+.campo input[aria-invalid="true"] ~ .error,.campo fieldset[aria-invalid="true"] ~ .error{display:block}
+.campo fieldset{margin:0;padding:0;border:0}
+.campo legend{display:block;font-weight:600;font-size:.9688rem;margin-bottom:7px;padding:0}
+.opciones{display:grid;gap:8px}
+.campo label.opcion{display:flex;align-items:center;gap:12px;min-height:54px;margin:0;padding:.7em .95em;border:1.5px solid rgba(7,23,38,.28);border-radius:11px;background:#fff;color:var(--tinta);font-size:1.02rem;font-weight:500;cursor:pointer}
+.campo label.opcion:hover{border-color:var(--tinta)}
+.campo label.opcion:has(input:checked){border-color:var(--tinta);box-shadow:0 0 0 3px rgba(217,174,98,.55);background:#FFF9EE}
+.campo label.opcion input{width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:#071726;flex:none}
+.campo fieldset[aria-invalid="true"] .opcion{border-color:#B3261E;background:#FFF6F5}
 .vista{margin:20px 0 8px;padding:14px;border-radius:12px;background:#E3EBEA}
 .vista small{display:block;font-size:.8125rem;font-weight:600;color:var(--tinta-suave);margin-bottom:8px}
 .vista p{margin-left:auto;width:fit-content;max-width:100%;padding:10px 13px;border-radius:12px 4px 12px 12px;background:#D2F5C6;font-size:.9375rem;line-height:1.42;white-space:pre-line;overflow-wrap:anywhere}
@@ -556,6 +564,17 @@ dialog.form.enviado .listo{display:block}
       <input id="f-actividad" name="actividad" type="text" placeholder="Por ejemplo: tienda online de ropa" required>
       <p class="error" id="e-actividad">Cuéntanos qué actividad quieres desarrollar, aunque sea en dos palabras.</p>
     </div>
+    <div class="campo">
+      <fieldset id="f-presupuesto">
+        <legend>¿Qué presupuesto inicial tienes para constituir tu empresa, obtener tu residencia y gestionar la apertura de cuentas bancarias en Dubái?</legend>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="presupuesto" value="Menos de USD 5.000" required> Menos de USD 5.000</label>
+          <label class="opcion"><input type="radio" name="presupuesto" value="Entre USD 5.000 y USD 10.000"> Entre USD 5.000 y USD 10.000</label>
+          <label class="opcion"><input type="radio" name="presupuesto" value="Más de USD 10.000"> Más de USD 10.000</label>
+        </div>
+      </fieldset>
+      <p class="error" id="e-presupuesto">Elige un rango de presupuesto para continuar.</p>
+    </div>
 
     <div class="vista" aria-live="polite">
       <small>Este mensaje queda listo. En WhatsApp tienes que pulsar Enviar</small>
@@ -592,7 +611,9 @@ dialog.form.enviado .listo{display:block}
   var mail = document.getElementById("f-mail");
   var telefono = document.getElementById("f-tel");
   var actividad = document.getElementById("f-actividad");
+  var presupuestoBox = document.getElementById("f-presupuesto");
   var vista = document.getElementById("vista-msj");
+  var PRESUPUESTOS = ["Menos de USD 5.000", "Entre USD 5.000 y USD 10.000", "Más de USD 10.000"];
   var reabrir = document.getElementById("form-reabrir");
   var listo = document.getElementById("form-listo");
   var RE_MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -674,12 +695,18 @@ dialog.form.enviado .listo{display:block}
     }catch(e){}
   }
 
+  function presupuestoElegido(){
+    var elegido = form.querySelector('input[name="presupuesto"]:checked');
+    return elegido ? elegido.value : "";
+  }
   function mensaje(paraVista){
     var n = nombre.value.trim(), a = actividad.value.trim(), m = mail.value.trim(), t = telefono.value.trim();
+    var p = presupuestoElegido();
     var lineas = [
       "Hola, soy " + (n || (paraVista ? "(tu nombre)" : "")) + ". Quiero abrir mi empresa en Dubái.",
       "",
       "Actividad: " + (a || (paraVista ? "(tu actividad)" : "")),
+      "Presupuesto: " + (p || (paraVista ? "(tu presupuesto)" : "")),
       "Correo: " + (m || (paraVista ? "(tu correo)" : "")),
       "WhatsApp: " + (t || (paraVista ? "(tu WhatsApp)" : ""))
     ];
@@ -695,7 +722,7 @@ dialog.form.enviado .listo{display:block}
     pintarVista();
     if(typeof dlg.showModal === "function"){ if(!dlg.open) dlg.showModal(); }
     else { dlg.setAttribute("open",""); }
-    var foco = !nombre.value ? nombre : (!mail.value ? mail : (!telefono.value ? telefono : actividad));
+    var foco = !nombre.value ? nombre : (!mail.value ? mail : (!telefono.value ? telefono : (!actividad.value ? actividad : presupuestoBox)));
     setTimeout(function(){ foco.focus(); }, 60);
     evento("form_open", {actividad: act || ""});
   }
@@ -711,8 +738,13 @@ dialog.form.enviado .listo{display:block}
   dlg.addEventListener("click", function(e){ if(e.target === dlg) cerrar(); });
 
   function validar(campo, silencioso){
-    var v = campo.value.trim();
-    var ok = campo === mail ? RE_MAIL.test(v) : (campo === telefono ? v.replace(/\D/g,"").length >= 8 : v.length >= 2);
+    var ok;
+    if(campo === presupuestoBox){
+      ok = PRESUPUESTOS.indexOf(presupuestoElegido()) >= 0;
+    } else {
+      var v = campo.value.trim();
+      ok = campo === mail ? RE_MAIL.test(v) : (campo === telefono ? v.replace(/\D/g,"").length >= 8 : v.length >= 2);
+    }
     if(ok){ campo.removeAttribute("aria-invalid"); campo.removeAttribute("aria-describedby"); }
     else if(!silencioso){
       campo.setAttribute("aria-invalid","true");
@@ -723,6 +755,9 @@ dialog.form.enviado .listo{display:block}
   [nombre, mail, telefono, actividad].forEach(function(c){
     c.addEventListener("input", function(){ if(c.hasAttribute("aria-invalid")) validar(c); pintarVista(); });
     c.addEventListener("blur", function(){ if(c.value.trim()) validar(c); });
+  });
+  form.querySelectorAll('input[name="presupuesto"]').forEach(function(c){
+    c.addEventListener("change", function(){ validar(presupuestoBox); pintarVista(); });
   });
 
   function param(n){
@@ -736,6 +771,8 @@ dialog.form.enviado .listo{display:block}
       email: mail.value.trim(),
       telefono: telefono.value.trim(),
       actividad: actividad.value.trim(),
+      presupuesto: presupuestoElegido(),
+      budget: presupuestoElegido(),
       utm_source: param("utm_source"),
       utm_medium: param("utm_medium"),
       utm_campaign: param("utm_campaign"),
@@ -787,9 +824,18 @@ dialog.form.enviado .listo{display:block}
 
   form.addEventListener("submit", function(e){
     e.preventDefault();
-    var campos = [nombre, mail, telefono, actividad];
+    var campos = [nombre, mail, telefono, actividad, presupuestoBox];
     var malos = campos.filter(function(c){ return !validar(c); });
-    if(malos.length){ malos[0].focus(); return; }
+    if(malos.length){
+      var primero = malos[0];
+      if(primero === presupuestoBox){
+        var radio = primero.querySelector("input");
+        if(radio) radio.focus();
+      } else {
+        primero.focus();
+      }
+      return;
+    }
 
     var urls = urlsWhatsApp(mensaje(false));
     var eventId = nuevoId();
